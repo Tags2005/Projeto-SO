@@ -1,34 +1,53 @@
-﻿[0000] [DIR_CRIAR] [SISTEMA] - Diretório '/docs' criado.
+[0000] [CONFIG] [SISTEMA] - Configuração do Experimento -> Semente: 42 | Carga: 'carga_es.txt' | Escalonador: FCFS (Quantum: 3) | Molduras: 8 | Tam. Página: 4B | Troca Contexto: 1 ticks | Tempo Disco: 5 ticks | Tempo Teclado: 1 ticks
+[0000] [DIR_CRIAR] [SISTEMA] - Diretório '/docs' criado.
 [0000] [DIR_CRIAR] [SISTEMA] - Diretório '/docs/sistema' criado.
-[0000] [ARQ_CRIAR] [FCB 1] - Arquivo 'config.sys' criado em '/'.
-[0000] [ARQ_CRIAR] [FCB 2] - Arquivo 'Kernel.log' criado em '/docs/sistema'.
-[0000] [DIR_LISTAR] [SISTEMA] - Listou conteúdo de '/': 2 item(ns).
-[0000] [DIR_LISTAR] [SISTEMA] - Listou conteúdo de '/docs/sistema': 1 item(ns).
-[0000] [CARGA] [SISTEMA] - Carga de trabalho lida de: carga_trabalho.txt. Total de processos: 2
-[0000] [INICIO] [SISTEMA] - Simulação iniciada com Escalonador [Round Robin].
+[0000] [ARQ_CRIAR] [FCB 1] - Arquivo 'config.sys' criado em '/' (Bloco Disco: 0).
+[0000] [ARQ_CRIAR] [FCB 2] - Arquivo 'Kernel.log' criado em '/docs/sistema' (Bloco Disco: 1).
+[0000] [CARGA] [SISTEMA] - Carga de trabalho lida de: carga_es.txt. Total de processos: 2
+[0000] [INICIO] [SISTEMA] - Simulação iniciada com Escalonador [FCFS]. Semente PRNG: 42
 [0000] [CRIACAO] [PCB 1] - Processo admitido no sistema.
-[0000] [CRIACAO] [TCB 101] - Thread adicionada à fila de prontos.
+[0000] [TRANSICAO_ESTADO] [TCB 101] - Transição: Novo -> Pronto (Causa: Admissão inicial no sistema)
+[0000] [CRIACAO] [PCB 2] - Processo admitido no sistema.
+[0000] [TRANSICAO_ESTADO] [TCB 201] - Transição: Novo -> Pronto (Causa: Admissão inicial no sistema)
+[0000] [TRANSICAO_ESTADO] [TCB 101] - Transição: Pronto -> Executando (Causa: Despacho do Escalonador)
 [0000] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
-[0001] [CRIACAO] [PCB 2] - Processo admitido no sistema.
-[0001] [CRIACAO] [TCB 201] - Thread adicionada à fila de prontos.
-[0003] [PREEMPCAO] [TCB 101] - Quantum esgotado (3 ticks). Re-enfileirando.
-[0004] [DESPACHO] [TCB 201] - Thread assumiu a CPU (Processo 2).
-[0007] [BLOQUEIO_PAG] [TCB 201] - Thread bloqueada por Page Fault.
-[0008] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
-[0009] [DESBLOQUEIO_PAG] [TCB 201] - Página carregada na RAM. Thread pronta para execução.
-[0009] [BLOQUEIO_PAG] [TCB 101] - Thread bloqueada por Page Fault.
-[0010] [DESPACHO] [TCB 201] - Thread assumiu a CPU (Processo 2).
-[0011] [DESBLOQUEIO_PAG] [TCB 101] - Página carregada na RAM. Thread pronta para execução.
-[0014] [FINALIZACAO] [TCB 201] - Thread concluiu todas as instruções.
-[0014] [FINALIZACAO] [PCB 2] - Processo encerrado (todas as threads finalizadas).
-[0015] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
-[0017] [ES_SOLICITACAO] [TCB 101] - Solicitou E/S Bloqueante no Disp 1.
-[0017] [ES_SOLICITACAO] [TCB 101] - Solicitou E/S no dispositivo 'DiscoRigido' (qtd: 2).
-[0020] [ES_INTERRUPCAO] [DISP DiscoRigido] - E/S concluída. TCB 101 pronta para execução.
-[0020] [DESBLOQUEIO_ES] [TCB 101] - Thread voltou para a fila de prontos do Escalonador.
-[0020] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
-[0023] [PREEMPCAO] [TCB 101] - Quantum esgotado (3 ticks). Re-enfileirando.
-[0024] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
-[0025] [FINALIZACAO] [TCB 101] - Thread concluiu todas as instruções.
-[0025] [FINALIZACAO] [PCB 1] - Processo encerrado (todas as threads finalizadas).
-[0026] [FIM] [SISTEMA] - Simulação concluída com sucesso.
+[0000] [TROCA_CONTEXTO_INI] [TCB 101] - Iniciando sobrecarga de troca de contexto (1 ticks).
+[0000] [TROCA_CONTEXTO_FIM] [TCB 101] - Sobrecarga de troca de contexto concluída.
+[0002] [TRANSICAO_ESTADO] [TCB 101] - Transição: Executando -> Bloqueado (Causa: Solicitação de E/S Bloqueante)
+[0002] [SOLICITACAO_ES] [TCB 101] - Solicitou E/S Bloqueante no dispositivo 'DiscoRigido' (Quantidade: 3).
+[0003] [TRANSICAO_ESTADO] [TCB 201] - Transição: Pronto -> Executando (Causa: Despacho do Escalonador)
+[0003] [DESPACHO] [TCB 201] - Thread assumiu a CPU (Processo 2).
+[0003] [TROCA_CONTEXTO_INI] [TCB 201] - Iniciando sobrecarga de troca de contexto (1 ticks).
+[0003] [TROCA_CONTEXTO_FIM] [TCB 201] - Sobrecarga de troca de contexto concluída.
+[0005] [TRANSICAO_ESTADO] [TCB 201] - Transição: Executando -> Bloqueado (Causa: Solicitação de E/S Bloqueante)
+[0005] [SOLICITACAO_ES] [TCB 201] - Solicitou E/S Bloqueante no dispositivo 'DiscoRigido' (Quantidade: 2).
+[0007] [INTERRUPCAO_ES] [DISP DiscoRigido] - Interrupção de Hardware: Concluída E/S (Bloco) para TCB 101 - Quantidade: 3.
+[0007] [TRANSICAO_ESTADO] [TCB 101] - Transição: Pronto -> Pronto (Causa: Conclusão de Operação de E/S)
+[0007] [DESBLOQUEIO_ES] [TCB 101] - Thread concluiu E/S e voltou para a fila de prontos.
+[0007] [TRANSICAO_ESTADO] [TCB 101] - Transição: Pronto -> Executando (Causa: Despacho do Escalonador)
+[0007] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
+[0007] [TROCA_CONTEXTO_INI] [TCB 101] - Iniciando sobrecarga de troca de contexto (1 ticks).
+[0007] [TROCA_CONTEXTO_FIM] [TCB 101] - Sobrecarga de troca de contexto concluída.
+[0009] [TRANSICAO_ESTADO] [TCB 101] - Transição: Executando -> Bloqueado (Causa: Solicitação de E/S Bloqueante)
+[0009] [SOLICITACAO_ES] [TCB 101] - Solicitou E/S Bloqueante no dispositivo 'Teclado' (Quantidade: 2).
+[0011] [INTERRUPCAO_ES] [DISP Teclado] - Interrupção de Hardware: Concluída E/S (Caractere) para TCB 101 - Quantidade: 2.
+[0011] [TRANSICAO_ESTADO] [TCB 101] - Transição: Pronto -> Pronto (Causa: Conclusão de Operação de E/S)
+[0011] [DESBLOQUEIO_ES] [TCB 101] - Thread concluiu E/S e voltou para a fila de prontos.
+[0011] [TRANSICAO_ESTADO] [TCB 101] - Transição: Pronto -> Executando (Causa: Despacho do Escalonador)
+[0011] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
+[0011] [TROCA_CONTEXTO_INI] [TCB 101] - Iniciando sobrecarga de troca de contexto (1 ticks).
+[0011] [TROCA_CONTEXTO_FIM] [TCB 101] - Sobrecarga de troca de contexto concluída.
+[0012] [INTERRUPCAO_ES] [DISP DiscoRigido] - Interrupção de Hardware: Concluída E/S (Bloco) para TCB 201 - Quantidade: 2.
+[0012] [TRANSICAO_ESTADO] [TCB 201] - Transição: Pronto -> Pronto (Causa: Conclusão de Operação de E/S)
+[0012] [DESBLOQUEIO_ES] [TCB 201] - Thread concluiu E/S e voltou para a fila de prontos.
+[0012] [TRANSICAO_ESTADO] [TCB 101] - Transição: Executando -> Finalizado (Causa: Término de todas as instruções)
+[0012] [FINALIZACAO] [TCB 101] - Thread concluiu todas as instruções.
+[0012] [FINALIZACAO] [PCB 1] - Processo encerrado (recursos totalmente liberados).
+[0013] [TRANSICAO_ESTADO] [TCB 201] - Transição: Pronto -> Executando (Causa: Despacho do Escalonador)
+[0013] [DESPACHO] [TCB 201] - Thread assumiu a CPU (Processo 2).
+[0013] [TROCA_CONTEXTO_INI] [TCB 201] - Iniciando sobrecarga de troca de contexto (1 ticks).
+[0013] [TROCA_CONTEXTO_FIM] [TCB 201] - Sobrecarga de troca de contexto concluída.
+[0015] [TRANSICAO_ESTADO] [TCB 201] - Transição: Executando -> Finalizado (Causa: Término de todas as instruções)
+[0015] [FINALIZACAO] [TCB 201] - Thread concluiu todas as instruções.
+[0015] [FINALIZACAO] [PCB 2] - Processo encerrado (recursos totalmente liberados).
+[0016] [FIM] [SISTEMA] - Simulação concluída com sucesso.

@@ -43,13 +43,13 @@ Inserir no terminal:
 ## Execuções no simulador
 
 # Execução padrão (Round Robin com quantum 3 e carga mista)
-`dotnet run --project Projeto_SO -- -c carga_mista.txt -e RR -q 3`
+`dotnet run -- -c carga_mista.txt -e RR -q 3`
 
 # Execução com Escalonador de Prioridades
-`dotnet run --project Projeto_SO -- -c carga_cpu.txt -e PRIO`
+`dotnet run -- -c carga_cpu.txt -e PRIO`
 
 # Execução com FCFS e parâmetros customizados de memória/dispositivos
-`dotnet run --project Projeto_SO -- -c carga_es.txt -e FCFS -m 8 -p 4 -td 5`
+`dotnet run -- -c carga_es.txt -e FCFS -m 8 -p 4 -td 5`
 
 ## CLI
 
@@ -118,6 +118,25 @@ Análises nos testes:
 **Entrada e Saída:** Bloqueio de threads, enfileiramento e desbloqueio via interrupção de hardware.
 **Sistema de Arquivos:** Operações de criação, abertura (fd), leitura/escrita e fechamento.
 **Validação de CLI e Cargas:** Tratamento de sintaxe incorreta e parâmetros inválidos na CLI.
+
+## Dependências e Testes Unitários (xUnit)
+
+O projeto utiliza **.NET 10.0** (`net10.0`) e os seguintes pacotes NuGet para os testes unitários em `SimuladorTestes.cs`:
+
+| Pacote | Versão |
+| :--- | :--- |
+| `xunit.abstractions` | `2.0.3` |
+| `xunit.assert` | `2.9.3` |
+| `xunit.extensibility.core` | `2.9.3` |
+| `xunit.extensibility.execution` | `2.9.3` |
+
+### Como restaurar e executar os testes
+
+Para baixar automaticamente as dependências acima e executar a suíte de testes via CLI:
+
+```powershell
+dotnet restore
+dotnet test
 
 ## Métricas e Logs de Execução
 Durante a simulação, cada evento é registrado no arquivo `simulacao_log.txt` acompanhado pelo respectivo timestamp em clock lógico. 
