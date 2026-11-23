@@ -1,6 +1,3 @@
-Enum TipoInstrucao:
-
-﻿
 
 namespace Projeto_SO.Config_PCB.Enum
 {

@@ -1,27 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Projeto_SO.Config_PCB;
+﻿using Projeto_SO.Config_PCB;
 
 namespace Projeto_SO.E_S
 {
-    //Pedido de E/S feito por uma thread a um dispositivo
     public class RequisicaoES
     {
         public TCB Thread { get; private set; }
-
-        // Quantidade de blocos ou caracteres a transferir
         public int Quantidade { get; private set; }
-
-        // Clock do pedido feito
         public int InstanteSolicitacao { get; private set; }
+        public bool NaoBloqueante { get; private set; } // Flag para diferenciar a solicitação
 
-        public RequisicaoES(TCB thread, int quantidade, int instanteSolicitacao)
+        public RequisicaoES(TCB thread, int quantidade, int instanteSolicitacao, bool naoBloqueante = false)
         {
             Thread = thread;
             Quantidade = quantidade < 1 ? 1 : quantidade;
             InstanteSolicitacao = instanteSolicitacao;
+            NaoBloqueante = naoBloqueante;
         }
     }
 }
-

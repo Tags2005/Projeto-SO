@@ -6,6 +6,7 @@ using System.Text;
 namespace Projeto_SO.Escalonamento
 {
     // Round Robin: FCFS com preempção por quantum
+    // Ao esgotar o quantum, o núcleo reinsere a thread no fim da fila (AdicionarThread)
     public class EscalonadorRoundRobin : EscalonadorFCFS
     {
         private readonly int quantum;
@@ -14,7 +15,7 @@ namespace Projeto_SO.Escalonamento
 
         public override int Quantum => quantum;
 
-        public EscalonadorRoundRobin(int quantum)
+        public EscalonadorRoundRobin(int quantum) // Construtor que recebe o quantum como parâmetro
         {
             if (quantum <= 0)
             {

@@ -1,12 +1,11 @@
-﻿using Projeto;
-using Projeto_SO.E_S;
+﻿using Projeto_SO.E_S;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace Projeto_SO.E_S
 {
-    // Dispositivo de bloco, o tempo de serviço é fixo por requisição
+    // Dispositivo de bloco (ex: disco rígido), o tempo de serviço é fixo por requisição
     public class DispositivoBloco : DispositivoES
     {
         public override TipoDispositivo Tipo => TipoDispositivo.Bloco;
@@ -16,9 +15,9 @@ namespace Projeto_SO.E_S
         {
         }
 
-        protected override int CalcularTempoServico(RequisicaoES requisicao)
+        protected override int CalcularTempoServico(RequisicaoES requisicao) // regra de tempo de serviço para dispositivo de bloco
         {
-            return TempoServicoBase;
+            return TempoServicoBase; // tempo de serviço fixo por requisição
         }
     }
 }

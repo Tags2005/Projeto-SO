@@ -1,33 +1,37 @@
-﻿using System;
-using System.Text;
-using System.Collections.Generic;
-
-namespace Projeto_SO.SistemaArquivos
+﻿namespace Projeto_SO.SistemaArquivos
 {
-    // Bloco de Controle de Arquivo (File Control Block)
     public class FCB
     {
         public int IdArquivo { get; private set; }
         public string Nome { get; private set; }
+        public bool PermissaoLeitura { get; set; } = true;
+        public bool PermissaoEscrita { get; set; } = true;
 
         private readonly List<byte> dados = new List<byte>();
 
+        public const int TAMANHO_BLOCO = 64;
+
+        // Estrutura de Alocação Encadeada
+        public int PrimeirolBlocoId { get; set; } = -1; // Cabeça da lista encadeada no disco
+        public List<int> BlocosAlocados { get; private set; } = new List<int>();
+
         public int Tamanho => dados.Count;
+        public int QuantidadeBlocos => (int)Math.Ceiling((double)Tamanho / TAMANHO_BLOCO);
 
         public int InstanteCriacao { get; private set; }
         public int InstanteUltimoAcesso { get; private set; }
-
-        // Quantidade de aberturas ativas (impede remoção enquanto > 0)
         public int ContadorAberturas { get; private set; }
 
         public bool EstaAberto => ContadorAberturas > 0;
 
-        public FCB(int idArquivo, string nome, int instanteCriacao)
+        public FCB(int idArquivo, string nome, int instanteCriacao, bool permissaoLeitura = true, bool permissaoEscrita = true)
         {
             IdArquivo = idArquivo;
             Nome = nome;
             InstanteCriacao = instanteCriacao;
             InstanteUltimoAcesso = instanteCriacao;
+            PermissaoLeitura = permissaoLeitura;
+            PermissaoEscrita = permissaoEscrita;
         }
 
         public void RegistrarAbertura(int clock)
@@ -44,9 +48,11 @@ namespace Projeto_SO.SistemaArquivos
             }
         }
 
-        // Lê até 'quantidade' bytes a partir de 'posicao'
         public byte[] Ler(int posicao, int quantidade, int clock)
         {
+            if (!PermissaoLeitura)
+                throw new UnauthorizedAccessException($"Permissão negada: leitura não permitida no arquivo '{Nome}'.");
+
             int disponiveis = Tamanho - posicao;
             int total = Math.Max(0, Math.Min(quantidade, disponiveis));
 
@@ -54,9 +60,11 @@ namespace Projeto_SO.SistemaArquivos
             return total == 0 ? Array.Empty<byte>() : dados.GetRange(posicao, total).ToArray();
         }
 
-        // Escreve a partir de 'posicao', sobrescrevendo e/ou estendendo o arquivo
         public int Escrever(int posicao, byte[] bytes, int clock)
         {
+            if (!PermissaoEscrita)
+                throw new UnauthorizedAccessException($"Permissão negada: escrita não permitida no arquivo '{Nome}'.");
+
             foreach (byte b in bytes)
             {
                 if (posicao < dados.Count)
@@ -72,6 +80,18 @@ namespace Projeto_SO.SistemaArquivos
 
             InstanteUltimoAcesso = clock;
             return bytes.Length;
+        }
+
+        public void MapearBlocoEncadeado(int idBloco)
+        {
+            if (PrimeirolBlocoId == -1)
+            {
+                PrimeirolBlocoId = idBloco;
+            }
+            if (!BlocosAlocados.Contains(idBloco))
+            {
+                BlocosAlocados.Add(idBloco);
+            }
         }
     }
 }

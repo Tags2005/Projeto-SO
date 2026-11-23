@@ -11,14 +11,15 @@ namespace Projeto_SO.Escalonamento
     {
         public abstract string Nome { get; }
 
-        public virtual int Quantum => 0;
+        public virtual int Quantum => 0; // Padrão : 0 (não preemptivo, sem quantum)
 
         public abstract int Quantidade { get; }
 
-        public bool TemThreadsProntas => Quantidade > 0;
+        public bool TemThreadsProntas => Quantidade > 0; // Indica se há ao menos uma thread pronta
 
-        public abstract void AdicionarThread(TCB thread);
+        public abstract void AdicionarThread(TCB thread, int clockAtual);
 
-        public abstract TCB? ProximaThread();
+        public abstract TCB? ProximaThread(); // Retorna a próxima thread a ser executada,
+                                              // ou null se não houver threads prontas
     }
 }

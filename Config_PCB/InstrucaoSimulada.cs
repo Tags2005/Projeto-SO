@@ -1,6 +1,4 @@
-Classe InstrucaoSimulada:
-
-﻿using Projeto_SO.Config_PCB.Enum;
+using Projeto_SO.Config_PCB.Enum;
 
 namespace Projeto_SO.Config_PCB
 {

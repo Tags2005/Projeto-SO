@@ -1,9 +1,8 @@
 ﻿using Projeto_SO.Config_PCB;
-namespace Projeto_SO.Config_GerencMem
+
+public interface IPoliticaSubstituicaoPagina
 {
-    public interface IPoliticaSubstituicaoPagina
-    {
-        int SelecionarMolduraVitima(Moldura[] molduras);
-        void RegistrarUsoMoldura(int indiceMoldura);
-    }
+    int SelecionarMolduraVitima(Moldura[] molduras);
+    void RegistrarUsoMoldura(int indiceMoldura);
+    void RemoverMoldura(int indiceMoldura);
 }

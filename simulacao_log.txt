@@ -1,0 +1,34 @@
+﻿[0000] [DIR_CRIAR] [SISTEMA] - Diretório '/docs' criado.
+[0000] [DIR_CRIAR] [SISTEMA] - Diretório '/docs/sistema' criado.
+[0000] [ARQ_CRIAR] [FCB 1] - Arquivo 'config.sys' criado em '/'.
+[0000] [ARQ_CRIAR] [FCB 2] - Arquivo 'Kernel.log' criado em '/docs/sistema'.
+[0000] [DIR_LISTAR] [SISTEMA] - Listou conteúdo de '/': 2 item(ns).
+[0000] [DIR_LISTAR] [SISTEMA] - Listou conteúdo de '/docs/sistema': 1 item(ns).
+[0000] [CARGA] [SISTEMA] - Carga de trabalho lida de: carga_trabalho.txt. Total de processos: 2
+[0000] [INICIO] [SISTEMA] - Simulação iniciada com Escalonador [Round Robin].
+[0000] [CRIACAO] [PCB 1] - Processo admitido no sistema.
+[0000] [CRIACAO] [TCB 101] - Thread adicionada à fila de prontos.
+[0000] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
+[0001] [CRIACAO] [PCB 2] - Processo admitido no sistema.
+[0001] [CRIACAO] [TCB 201] - Thread adicionada à fila de prontos.
+[0003] [PREEMPCAO] [TCB 101] - Quantum esgotado (3 ticks). Re-enfileirando.
+[0004] [DESPACHO] [TCB 201] - Thread assumiu a CPU (Processo 2).
+[0007] [BLOQUEIO_PAG] [TCB 201] - Thread bloqueada por Page Fault.
+[0008] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
+[0009] [DESBLOQUEIO_PAG] [TCB 201] - Página carregada na RAM. Thread pronta para execução.
+[0009] [BLOQUEIO_PAG] [TCB 101] - Thread bloqueada por Page Fault.
+[0010] [DESPACHO] [TCB 201] - Thread assumiu a CPU (Processo 2).
+[0011] [DESBLOQUEIO_PAG] [TCB 101] - Página carregada na RAM. Thread pronta para execução.
+[0014] [FINALIZACAO] [TCB 201] - Thread concluiu todas as instruções.
+[0014] [FINALIZACAO] [PCB 2] - Processo encerrado (todas as threads finalizadas).
+[0015] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
+[0017] [ES_SOLICITACAO] [TCB 101] - Solicitou E/S Bloqueante no Disp 1.
+[0017] [ES_SOLICITACAO] [TCB 101] - Solicitou E/S no dispositivo 'DiscoRigido' (qtd: 2).
+[0020] [ES_INTERRUPCAO] [DISP DiscoRigido] - E/S concluída. TCB 101 pronta para execução.
+[0020] [DESBLOQUEIO_ES] [TCB 101] - Thread voltou para a fila de prontos do Escalonador.
+[0020] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
+[0023] [PREEMPCAO] [TCB 101] - Quantum esgotado (3 ticks). Re-enfileirando.
+[0024] [DESPACHO] [TCB 101] - Thread assumiu a CPU (Processo 1).
+[0025] [FINALIZACAO] [TCB 101] - Thread concluiu todas as instruções.
+[0025] [FINALIZACAO] [PCB 1] - Processo encerrado (todas as threads finalizadas).
+[0026] [FIM] [SISTEMA] - Simulação concluída com sucesso.
