@@ -1,23 +1,43 @@
-# Carga de Trabalho Mista (CPU, E/S, Memória e Arquivos)
+# CARGA MISTA (CPU, MEMÓRIA PAGINADA, E/S E SISTEMA DE ARQUIVOS)
+# Objetivo: Exercitar todos os subsistemas do simulador simultaneamente.
 
+#   Endereço 0  -> Página Virtual 0
+#   Endereço 16 -> Página Virtual 4
+#   Endereço 32 -> Página Virtual 8
+
+#   /config.sys já é criado na inicialização do sistema (Program.cs).
+#   O primeiro descritor retornado ao abrir um arquivo é fd = 3.
+
+
+# Processo 1 (t=0, prioridade 2): executa CPU, paginação, E/S e ciclo completo de arquivo
 PROCESSO 1 0
 THREAD 101 1 2
 INSTR CPU 3
+# Acessa endereço lógico 0 (Página 0) -> gera Page Fault inicial
 INSTR MEM 0
+# E/S bloqueante no Disco Rígido (ID 1)
 INSTR ES 1 2 false
+# Abre /config.sys (recebe fd 3), lê 10 bytes (bloqueia no disco) e fecha o descritor
 INSTR ARQ ABRIR /config.sys
 INSTR ARQ LER 3 10
 INSTR ARQ FECHAR 3
 INSTR CPU 4
 
+
+# Processo 2 (t=1, prioridade 1 - mais alta): intercala CPU, memória e teclado
 PROCESSO 2 1
 THREAD 201 2 1
 INSTR CPU 2
+# Acessa endereço lógico 16 (Página 4) -> gera Page Fault inicial
 INSTR MEM 16
 INSTR CPU 3
+# E/S bloqueante de 1 caractere no Teclado (ID 2)
 INSTR ES 2 1 false
 
+
+# Processo 3 (t=3, prioridade 3 - mais baixa): inicia direto com acesso à memória
 PROCESSO 3 3
 THREAD 301 3 3
+# Acessa endereço lógico 32 (Página 8) -> gera Page Fault inicial
 INSTR MEM 32
 INSTR CPU 5

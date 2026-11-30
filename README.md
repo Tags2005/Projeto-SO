@@ -1,153 +1,106 @@
-﻿# Simulador de Sistema Operacional (.NET 10 / C#)
-
-Este projeto se trata de um simulador de Sistema Operacional orientado a eventos discretos, desenvolvido como requisito prático para a disciplina de **Sistemas Operacionais (SO)**
-
-O simulador reproduz a evolução e o gerenciamento de processos e threads, o escalonamento de CPU, a gerência de memória paginada, operações de Entrada e Saída (E/S) e uma estrutura hierárquica de sistema de arquivos em um ambiente controlado por um **clock lógico**.
-
+﻿Simulador Didático de Sistema Operacional (.NET 10 / C#)
+Simulador de Sistema Operacional orientado a eventos discretos, desenvolvido em C# sob o paradigma da Orientação a Objetos para a disciplina de Sistemas Operacionais (Prof. Maurício Acconcia Dias).
+O programa reproduz, em ambiente controlado e determinístico por meio de um clock lógico, o ciclo de vida de processos e threads, o escalonamento de CPU, a gerência de memória paginada, operações de Entrada e Saída (E/S) e um sistema de arquivos hierárquico com alocação encadeada.
 ---
-
-## Arquitetura do Sistema
-
-O desenvolvimento baseia-se no paradigma da **Orientação a Objetos** em C#, adotando arquitetura modular para separação clara de responsabilidades:
-
-* `NucleodeSimulacao`: Coordenador central do ciclo de execução, manipulando o clock lógico, administrando processos e gerenciando o ciclo de vida das threads.
-* `PCB` / `TCB`: Representação dos Blocos de Controle de Processos e Threads, mantendo estados, registradores simulados (`R0` a `R3`), pilha lógica e tabelas de recursos.
-* `Escalonador` (Módulo): Implementa políticas de escalonamento substituíveis sob a interface `IEscalonador` (`FCFS`, `EscalonadorPrioridades` e `EscalonadorRoundRobin`).
-* `GerenciadorMemoria`: Simula a memória RAM física (molduras) e o espaço de endereçamento lógico por **Paginação**, tratando *Page Faults* e aplicando substituição via `PoliticaSubstituicaoFIFO`.
-* `GerenciadorES`: Controla dispositivos de E/S (`DispositivoBloco` para Disco e `DispositivoCaractere` para Teclado) com filas próprias e interrupções simuladas por eventos.
-* `SistemaArquivos`: Gerencia a estrutura de diretórios, FCBs, tabela de arquivos abertos e descritores de arquivo (`fd`), utilizando alocação de blocos encadeada simulada em disco.
-* `CalculadorMetricas`: Coleta dados estatísticos e calcula os tempos e taxas operacionais ao final da execução.
-
+Arquitetura do Sistema
+A solução está estruturada em módulos com responsabilidades separadas entre mecanismos e políticas:
+`NucleodeSimulacao`: Coordena o avanço do `ClockAtual`, a admissão de processos, o despacho de threads, o custo de troca de contexto e a sincronização entre os subsistemas.
+`PCB` e `TCB` (`Config_PCB`): Representam os Blocos de Controle de Processos e Threads, mantendo estados (`Novo`, `Pronto`, `Executando`, `Bloqueado`, `Finalizado`), registradores simulados (`R0` a `R3`), pilha lógica, tabela de páginas e tabela local de descritores de arquivo.
+`Escalonamento`: Implementa políticas substituíveis sob a interface `IEscalonador`: `EscalonadorFCFS`, `EscalonadorRoundRobin` (preemptivo por quantum) e `EscalonadorPrioridades` (não-preemptivo, com desempate determinístico por ordem de chegada e ID).
+`GerenciadorMemoria` (`Config_GerencMem`): Modela paginação pura com páginas e molduras de tamanho fixo, tratando faltas de página (Page Faults) e substituição via `PoliticaSubstituicaoFIFO` (`IPoliticaSubstituicaoPagina`).
+`GerenciadorES` (`E_S`): Gerencia dispositivos de bloco (`DispositivoBloco` — Disco Rígido) e de caractere (`DispositivoCaractere` — Teclado) com filas próprias, suporte a operações bloqueantes e não-bloqueantes e interrupções simuladas por eventos.
+`SistemaArquivos`: Implementa árvore de diretórios a partir da raiz (`/`), metadados via `FCB`, descritores de arquivo abertos por processo (`fd`) e alocação encadeada sobre 1024 blocos simulados em disco.
+`CalculadorMetricas` e `RegistradorLog`: Registram a linha do tempo detalhada em `simulacao_log.txt` e consolidam os indicadores de desempenho ao término da execução.
+> **Diagrama de Classes:** Disponível na pasta `/docs` do repositório (e na Seção 2 do Relatório Técnico), alinhado à estrutura atual do código.
 ---
-
-## Requisitos e Pré-requisitos
-
-* SDK do .NET 10.0 ou superior (Compatível com .NET 8+)
-* Compilador de C# / CLI do .NET (`dotnet`).
-
+Requisitos e Dependências
+SDK do .NET 10.0 (ou superior) e CLI `dotnet`.
+Dependências Externas (NuGet): Utilizadas exclusivamente no projeto de testes automatizados (`Projeto_SO.Tests`), sem interferência no núcleo do simulador:
+`xunit.abstractions` (`2.0.3`), `xunit.assert` (`2.9.3`), `xunit.extensibility.core` (`2.9.3`) e `xunit.extensibility.execution` (`2.9.3`) — framework de testes unitários e de integração.
 ---
-
-## Compilação e Execução
-
-### 1. Clonar o repositório
-
-git clone [https://github.com/Tags2005/Projeto-SO.git](https://github.com/Tags2005/Projeto-SO.git)
-cd Projeto-SO	
-
-## Compilação 
-
-Inserir no terminal:
-
-`dotnet build -c Release`
-
-## Execuções no simulador
-
+Instalação, Compilação e Execução
+1. Clonar o repositório e restaurar dependências
+```bash
+git clone https://github.com/Tags2005/Projeto-SO.git
+cd Projeto-SO
+dotnet restore
+```
+2. Compilar o projeto
+```bash
+dotnet build -c Release
+```
+3. Executar o simulador
+```bash
 # Execução padrão (Round Robin com quantum 3 e carga mista)
-`dotnet run -- -c carga_mista.txt -e RR -q 3`
+dotnet run -- -c carga_mista.txt -e RR -q 3
 
-# Execução com Escalonador de Prioridades
-`dotnet run -- -c carga_cpu.txt -e PRIO`
+# Execução com Escalonador de Prioridades (Não-Preemptivo)
+dotnet run -- -c carga_cpu.txt -e PRIO
 
-# Execução com FCFS e parâmetros customizados de memória/dispositivos
-`dotnet run -- -c carga_es.txt -e FCFS -m 8 -p 4 -td 5`
-
-## CLI
-
-O programa aceita os seguintes parâmetros de configuração via CLI:
-
-`Parâmetro`     `Nome Completo`         `Descrição`                                                    `Valor padrão`
-  -c                --carga             Caminho para o arquivo de carga de trabalho externa.            carga_mista.txt
-
-  -e                --escalonador       Tipo de escalonador a ser utilizado (FCFS, PRIO, RR).           RR      
-
-  -q                --quantum           Quantum de tempo para o escalonador Round Robin.                3   
-
-  -m                --molduras          Quantidade de molduras de memória física (RAM).                 16
-  
-  -p               --tamanhopaginas     Tamanho da página/moldura em bytes                              4
-
-  -t              --trocacontexto     Overhead de tempo (ticks) por Troca de Contexto.                  1
-  
-  -td             --tempo-disco        Tempo base de serviço do Dispositivo de Bloco (Disco).           3
-  
-  -tk            --tempo-teclado      Tempo base de serviço do Dispositivo de Caractere (Teclado).      1
-  
-  -s              --semente           Semente (seed) aleatória para garantia de determinismo.           42
-
-  -h             --help              Exibe a ajuda com os parâmetros disponíveis.                       -
-
-
-
-## Formato da Carga de Trabalho
-
- As cargas de trabalho são arquivos de texto externos que definem a criação de processos, threads e a sequência de instruções a serem executadas.
-
+# Execução com FCFS e parâmetros customizados de memória e dispositivos
+dotnet run -- -c carga_es.txt -e FCFS -m 8 -p 4 -td 5
+```
+---
+Parâmetros da Linha de Comando (CLI)
+Parâmetro	Nome Completo	Descrição	Valor Padrão
+`-c`	`--carga`	Caminho para o arquivo de carga de trabalho externa	`carga_mista.txt`
+`-e`	`--escalonador`	Política de escalonamento (`FCFS`, `PRIO`, `RR`)	`RR`
+`-q`	`--quantum`	Tamanho do quantum (em ticks) para Round Robin	`3`
+`-m`	`--molduras`	Quantidade total de molduras na memória RAM	`16`
+`-p`	`--tamanhopagina`	Tamanho da página/moldura em bytes	`4`
+`-t`	`--trocacontexto`	Sobrecarga (em ticks) por troca de contexto	`1`
+`-td`	`--tempo-disco`	Tempo base de serviço do dispositivo de bloco (Disco)	`3`
+`-tk`	`--tempo-teclado`	Tempo base de serviço do dispositivo de caractere (Teclado)	`1`
+`-s`	`--semente`	Semente aleatória para garantia de determinismo	`42`
+`-h`	`--help`	Exibe a mensagem de ajuda com os parâmetros aceitos	`-`
+---
+Formato da Carga de Trabalho
+As cargas são arquivos textuais externos validados pelo `LeitorCargaTrabalho`. 
+```text
 # Declaração de Processo: PROCESSO <IdProcesso> <InstanteCriacao>
 PROCESSO 1 0
 
 # Declaração de Thread: THREAD <IdThread> <IdProcesso> <Prioridade>
 THREAD 101 1 2
 
-# Instruções: INSTR <TIPO> <PARÂMETROS>
-INSTR CPU 3                         # Executa 3 ticks na CPU
-INSTR MEM 16                        # Acessa o endereço lógico 16 na memória (Paginação)
-INSTR ES 1 2 false                  # Solicita E/S no Disp. 1 (Qtd: 2, Bloqueante: false)
-INSTR ARQ ABRIR /config.sys         # Abre o arquivo no Sistema de Arquivos
-INSTR ARQ LER 3 10                  # Lê 10 bytes do descritor de arquivo fd 3
-INSTR ARQ FECHAR 3                  # Fecha o descritor fd 3
- 
+# Executa 3 ticks na CPU
+INSTR CPU 3
 
+# Acessa o endereço lógico 16 na memória (Paginação)
+INSTR MEM 16
 
- # As cargas de trabalho incluídas no projeto são:  
+# Solicita E/S no Dispositivo 1 (Qtd: 2, NaoBloqueante: false)
+INSTR ES 1 2 false
 
-**carga_cpu.txt:** Carga de trabalho com foco em CPU, contendo processos e threads com instruções de CPU e memória.  (CPU - bound)
-**carga_es.txt:** Carga de trabalho com foco em E/S, contendo processos e threads com instruções de E/S e operações de arquivo.  (I/O - bound)
-**carga_mista.txt:** Carga de trabalho mista, contendo processos e threads com instruções de CPU, memória e E/S.  (Mixed - bound)    
-
-O projeto contém uma suíte de testes unitários e de integração desenvolvida com xUnit.
-Para executar os testes, utilize o comando:
-
-`dotnet test`
-
-## Testes Automatizados
-
-Análises nos testes:
-
-**Escalonamento:** Validação de ordem de chegada no FCFS, preempção por quantum no Round Robin e ordenação no Escalonador de Prioridades.
-**Gerenciamento de Memória:** Ocorrência e tratamento de Page Fault, alocação de molduras e substituição FIFO.
-**Entrada e Saída:** Bloqueio de threads, enfileiramento e desbloqueio via interrupção de hardware.
-**Sistema de Arquivos:** Operações de criação, abertura (fd), leitura/escrita e fechamento.
-**Validação de CLI e Cargas:** Tratamento de sintaxe incorreta e parâmetros inválidos na CLI.
-
-## Dependências e Testes Unitários (xUnit)
-
-O projeto utiliza **.NET 10.0** (`net10.0`) e os seguintes pacotes NuGet para os testes unitários em `SimuladorTestes.cs`:
-
-| Pacote | Versão |
-| :--- | :--- |
-| `xunit.abstractions` | `2.0.3` |
-| `xunit.assert` | `2.9.3` |
-| `xunit.extensibility.core` | `2.9.3` |
-| `xunit.extensibility.execution` | `2.9.3` |
-
-### Como restaurar e executar os testes
-
-Para baixar automaticamente as dependências acima e executar a suíte de testes via CLI:
-
-```powershell
-dotnet restore
+# Operações no Sistema de Arquivos (abrir, ler/escrever via fd e fechar)
+INSTR ARQ ABRIR /config.sys
+INSTR ARQ LER 3 10
+INSTR ARQ FECHAR 3
+```
+Cargas Incluídas no Repositório
+`carga_cpu.txt` (CPU-Bound): Processos com surtos longos de processamento para avaliação de escalonadores e quantum.
+`carga_es.txt` (I/O-Bound): Processos com operações frequentes nos dispositivos de bloco e caractere.
+`carga_mista.txt` (Mixed-Bound): Integra instruções de CPU, acesso à memória paginada, E/S e operações em arquivos.
+`carga.txt` / `carga trabalho.txt` (Verificação Manual): Cargas reduzidas (2 processos / 2 threads) ideais para conferência passo a passo dos eventos no `simulacao_log.txt`.
+---
+Testes Automatizados
+O projeto possui uma suíte com 11 testes unitários e de integração implementados em xUnit (`Projeto_SO.Tests/SimuladorTestes.cs`), cobrindo:
+Escalonamento: Ordenação FIFO no `FCFS`, preempção por quantum no `Round Robin` e ordenação determinística no `EscalonadorPrioridades`.
+Gerenciamento de Memória: Tradução de endereços na `TabelaPaginas`, ocorrência de Page Fault, alocação de molduras e substituição `FIFO`.
+Entrada e Saída: Bloqueio de threads, enfileiramento por dispositivo e desbloqueio via evento de interrupção.
+Sistema de Arquivos e Integração: Criação de diretórios/arquivos, abertura (`fd`), leitura/escrita com bloqueio em disco e fechamento.
+Validação e Métricas: Cálculo de taxas/tempos no `CalculadorMetricas` e rejeição de cargas com sintaxe inválida.
+Comando e Resultado Esperado
+```bash
 dotnet test
-
-## Métricas e Logs de Execução
-Durante a simulação, cada evento é registrado no arquivo `simulacao_log.txt` acompanhado pelo respectivo timestamp em clock lógico. 
-Ao término da simulação, o sistema exibe o relatório estatístico consolidado:
-
-`Tempo Médio de Retorno (Turnaround)`
-`Tempo Médio de Espera`
-`Tempo Médio de Resposta`
-`Taxa e Quantidade de Faltas de Página (Page Faults)`
-`Porcentagem de Utilização da CPU (Carga útil vs. Overhead)`
-`Utilização percentual por dispositivo de E/S`
-`Vazão (Throughput) de processos`
-`Contagem de Trocas de Contexto e Sobrecarga Acumulad`
-
+```
+Resultado esperado: Compilação concluída sem erros e aprovação integral da suíte (`Aprovado! - Com falha: 0, Aprovado: 11, Ignorado: 0, Total: 11`).
+---
+Métricas e Logs de Execução
+Durante a simulação, cada evento é gravado em ordem cronológica no console e no arquivo `simulacao_log.txt`. Ao final da execução, o relatório estatístico apresenta:
+Tempo Total Simulado (ticks) e Throughput (processos/tick)
+Utilização da CPU (carga útil separada da sobrecarga de troca de contexto)
+Quantidade e tempo acumulado de Trocas de Contexto
+Tempo Médio de Retorno (Turnaround), Tempo Médio de Espera e Tempo Médio de Resposta
+Total de Acessos à Memória, Faltas de Página e Taxa de Faltas (%)
+Utilização percentual individual de cada dispositivo de E/S

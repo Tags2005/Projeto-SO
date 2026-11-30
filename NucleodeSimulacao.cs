@@ -248,6 +248,8 @@ namespace Projeto_SO
                                     $"Page Fault ao acessar endereço lógico {instr.Valor}.");
 
                                 Metricas.RegistrarFaltaPagina();
+                                ThreadEmExecucao.Instrucoes.Dequeue();
+                                ThreadEmExecucao.AtualizarEstadoExecucao(instr);
                                 BloquearThreadPorFaltaPagina(ThreadEmExecucao, GerencMemoria.TempoAtendimentoFaltaPagina);
                                 AvisarClock(1);
                                 continue;

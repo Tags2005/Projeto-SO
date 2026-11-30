@@ -1,18 +1,25 @@
-# Carga de Trabalho Limitada por CPU
-# Formato: PROCESSO <IdProcesso> <InstanteCriacao>
-# Formato: THREAD <IdThread> <IdProcesso> <Prioridade>
-# Formato: INSTR <CPU|MEM|ES> <Valor/Endereço/ID> [Qtd] [NaoBloqueante]
+# CARGA LIMITADA POR CPU (CPU-BOUND)
+# Objetivo: Avaliar escalonadores e variação de quantum sem bloqueios de E/S.
 
+# PROCESSO <IdProcesso> <InstanteCriacao>
+# THREAD <IdThread> <IdProcesso> <Prioridade> (1 = Maior prioridade)
+# INSTR CPU <DuracaoTicks>
+
+# Processo 1 chega no t=0 com prioridade máxima (1) e dois surtos longos (13 ticks totais)
 PROCESSO 1 0
 THREAD 101 1 1
 INSTR CPU 8
 INSTR CPU 5
 
+
+# Processo 2 chega no t=1 com prioridade intermediária (2) e 10 ticks totais de CPU
 PROCESSO 2 1
 THREAD 201 2 2
 INSTR CPU 6
 INSTR CPU 4
 
+
+# Processo 3 chega no t=2 com menor prioridade (3) e um único surto contínuo de 10 ticks
 PROCESSO 3 2
 THREAD 301 3 3
 INSTR CPU 10

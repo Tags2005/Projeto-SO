@@ -1,12 +1,22 @@
-# Carga de Trabalho Limitada por E/S
+# CARGA LIMITADA POR ENTRADA E SAÍDA (I/O-BOUND)
+# Objetivo: Observar bloqueios, interrupções e filas nos dispositivos.
 
+#   ID 1 = DiscoRigido (Bloco - tempo base 3 ticks)
+#   ID 2 = Teclado     (Caractere - tempo base 1 tick * quantidade)
+#   INSTR ES <IdDispositivo> <Quantidade> <NaoBloqueante (true/false)>
+
+# Processo 1 (t=0, prioridade 2): alterna surtos curtos de CPU (1 tick) com E/S bloqueante
 PROCESSO 1 0
 THREAD 101 1 2
 INSTR CPU 1
+# Solicita 3 unidades no Disco Rígido (ID 1) de forma bloqueante
 INSTR ES 1 3 false
 INSTR CPU 1
+# Solicita 2 caracteres no Teclado (ID 2) de forma bloqueante
 INSTR ES 2 2 false
 
+
+# Processo 2 (t=0, prioridade 1): disputa o Disco Rígido (ID 1) com o Processo 1
 PROCESSO 2 0
 THREAD 201 2 1
 INSTR CPU 1

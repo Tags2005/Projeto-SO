@@ -1,17 +1,19 @@
-# Arquivo de Carga de Trabalho Exemplo
-# Formato: PROCESSO <IdProcesso> <InstanteCriacao>
-# Formato: THREAD <IdThread> <IdProcesso> <Prioridade>
-# Formato: INSTR <CPU|MEM|ES> <Valor/Endereço/ID> [Qtd] [NaoBloqueante]
+# CARGA DE VERIFICAÇÃO MANUAL (2 Processos / 2 Threads)
+# Objetivo: Permitir conferência passo a passo da linha do tempo no simulacao_log.txt.
 
+
+# Processo 1: chega em t=0 com prioridade 2 (menor prioridade que P2)
 PROCESSO 1 0
 THREAD 101 1 2
 INSTR CPU 3
-INSTR MEM 0
-INSTR ES 1 2 false
+INSTR MEM 0		# Acessa Página 0 (Page Fault no 1º acesso)
+INSTR ES 1 2 false		# Bloqueia no Disco Rígido (ID 1)
 INSTR CPU 4
 
+
+# Processo 2: chega em t=1 com prioridade 1 (maior prioridade que P1)
 PROCESSO 2 1
 THREAD 201 2 1
 INSTR CPU 2
-INSTR MEM 16
+INSTR MEM 16		# Acessa Página 4 (Page Fault no 1º acesso)
 INSTR CPU 3
