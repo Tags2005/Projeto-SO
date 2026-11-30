@@ -122,6 +122,7 @@ O projeto possui uma suíte com **11 testes unitários e de integração** imple
 dotnet test
 ```
 
+Resultado esperado: Compilação concluída sem erros e aprovação integral da suíte (Resumo do teste: total: 11; falhou: 0; bem-sucedido: 11; ignorado: 0).
 
 ---
 
